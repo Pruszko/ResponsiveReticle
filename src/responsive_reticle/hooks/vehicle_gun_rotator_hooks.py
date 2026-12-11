@@ -31,7 +31,15 @@ old__onTick = VehicleGunRotator._VehicleGunRotator__onTick
 def __onTick(self):
     try:
         g_oneTickCache.isDuringVgrTick = True
-        g_oneTickCache.updateCache()
+        try:
+            g_oneTickCache.updateCache()
+        except Exception:
+            # vanilla __onTick schedules the next tick as its first step,
+            # so if we raised here, gun rotator would stop ticking for the rest of the battle
+            #
+            # instead, run this tick fully vanilla (no cache, normal tick-rate)
+            g_oneTickCache.isDuringVgrTick = False
+            g_oneTickCache.shouldBoostTickRate = False
 
         if g_oneTickCache.shouldBoostTickRate:
             # contract of BigWorld.callback(delay, func) which is used with those constants, is

@@ -72,7 +72,13 @@
 # this also allows us to do some optimizations of calls to it
 
 def init():
-    import BattleReplay
+    # an exception escaping init() can stop the mod loader from loading other mods,
+    # so log it instead (e.g. when a game update renames something we hook)
+    try:
+        import BattleReplay
 
-    if not BattleReplay.isLoading() and not BattleReplay.isPlaying():
-        import responsive_reticle.hooks  # type: ignore
+        if not BattleReplay.isLoading() and not BattleReplay.isPlaying():
+            import responsive_reticle.hooks  # type: ignore
+    except Exception:
+        from debug_utils import LOG_CURRENT_EXCEPTION
+        LOG_CURRENT_EXCEPTION()
